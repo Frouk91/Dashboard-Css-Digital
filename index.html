@@ -240,13 +240,10 @@
         =========================== */
         header {
             background: linear-gradient(135deg, rgba(15,28,64,0.92) 0%, rgba(30,58,138,0.88) 50%, rgba(15,28,64,0.92) 100%);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
             color: white;
             padding: 1.6rem 2.5rem 1.8rem;
             border-radius: 0;
-            box-shadow: 0 8px 40px rgba(0,0,0,0.25), 0 0 0 1px rgba(125,249,255,0.08);
-            animation: headerGlow 4s ease-in-out infinite;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.25), 0 4px 20px rgba(59,130,246,0.2), 0 0 0 1px rgba(125,249,255,0.08);
             display: flex;
             align-items: center;
             gap: 1.5rem;
@@ -257,10 +254,21 @@
             margin-bottom: 1.2rem;
         }
 
-        /* Animated bottom glow — follows border-radius naturally */
+        /* Halo animé : seule l'opacité est animée (compositeur GPU, pas de repaint -> léger sur Firefox) */
+        header::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            box-shadow: 0 6px 30px rgba(125,249,255,0.35);
+            pointer-events: none;
+            z-index: 0;
+            will-change: opacity;
+            animation: headerGlow 4s steps(60) infinite;
+        }
+
         @keyframes headerGlow {
-            0%, 100% { box-shadow: 0 8px 40px rgba(0,0,0,0.25), 0 4px 20px rgba(59,130,246,0.2), 0 0 0 1px rgba(125,249,255,0.06); }
-            50%       { box-shadow: 0 8px 40px rgba(0,0,0,0.25), 0 6px 30px rgba(125,249,255,0.35), 0 0 0 1px rgba(125,249,255,0.12); }
+            0%, 100% { opacity: 0; }
+            50%      { opacity: 1; }
         }
 
         @keyframes borderFlow {
@@ -291,16 +299,34 @@
             display: block;
             transform: scale(1.2);
             transform-origin: left center;
-            filter: drop-shadow(0 0 16px rgba(125,249,255,0.6));
+            filter: drop-shadow(0 0 12px rgba(125,249,255,0.5));
             transition: var(--transition-smooth);
             position: relative;
             z-index: 2;
-            animation: ecusson-float 4s ease-in-out infinite;
+        }
+
+        .ecusson-wrap {
+            position: relative;
+            display: flex;
+            flex-shrink: 0;
+        }
+
+        /* Halo pulsant : opacité uniquement (compositeur GPU) */
+        .ecusson-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -15%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(125,249,255,0.55) 0%, rgba(125,249,255,0) 65%);
+            pointer-events: none;
+            z-index: 1;
+            will-change: opacity;
+            animation: ecusson-float 4s steps(60) infinite;
         }
 
         @keyframes ecusson-float {
-            0%, 100% { filter: drop-shadow(0 0 12px rgba(125,249,255,0.5)); }
-            50% { filter: drop-shadow(0 0 28px rgba(125,249,255,0.9)); }
+            0%, 100% { opacity: 0.25; }
+            50%      { opacity: 1; }
         }
 
         .header-main {
@@ -330,7 +356,6 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            animation: shimmer-text 4s linear infinite;
             display: block;
         }
 
@@ -522,8 +547,6 @@
         .astreinte-banner {
             width: 100%;
             background: var(--card-bg);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
             border: 1px solid var(--card-border);
             border-radius: 14px;
             padding: 0.5rem 0;
@@ -556,7 +579,7 @@
             /* animation uniquement transform/opacity, sur sa propre couche GPU -> fluide (Firefox compris) */
             will-change: transform, opacity;
             backface-visibility: hidden;
-            animation: pulse-icon 2s ease-in-out infinite;
+            animation: pulse-icon 2s steps(30) infinite;
         }
 
         @keyframes pulse-icon {
@@ -619,8 +642,6 @@
             gap: 1.6rem;
             padding: 1.6rem;
             background: var(--card-bg);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
             border-radius: 20px;
             box-shadow: var(--card-shadow), 0 0 0 1px var(--card-border);
         }
@@ -643,8 +664,6 @@
 
         .card {
             background: var(--card-bg);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
             border-radius: 16px;
             border: 1px solid var(--card-border);
             box-shadow: var(--card-shadow);
@@ -1224,7 +1243,7 @@
     <div class="container">
         <!-- HEADER -->
         <header role="banner">
-            <img src="ecusson-css-digital.png" alt="Écusson CSS Digital" class="header-ecusson" />
+            <span class="ecusson-wrap"><img src="ecusson-css-digital.png" alt="Écusson CSS Digital" class="header-ecusson" /></span>
             <div class="header-main">
                 <h1 class="futuristic-title">
                     <span class="main">Dashboard CSS Digital</span>
@@ -1507,13 +1526,20 @@
     <script>
     // Card spotlight effect on mouse move
     document.querySelectorAll('.card').forEach(card => {
+        let ticking = false, lastEvent = null;
         card.addEventListener('mousemove', e => {
-            const rect = card.getBoundingClientRect();
-            const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
-            const y = ((e.clientY - rect.top) / rect.height * 100).toFixed(1);
-            card.style.setProperty('--mx', x + '%');
-            card.style.setProperty('--my', y + '%');
-        });
+            lastEvent = e;
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => {
+                const rect = card.getBoundingClientRect();
+                const x = ((lastEvent.clientX - rect.left) / rect.width * 100).toFixed(1);
+                const y = ((lastEvent.clientY - rect.top) / rect.height * 100).toFixed(1);
+                card.style.setProperty('--mx', x + '%');
+                card.style.setProperty('--my', y + '%');
+                ticking = false;
+            });
+        }, { passive: true });
     });
     </script>
 

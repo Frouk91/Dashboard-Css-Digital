@@ -542,6 +542,171 @@
         }
 
         /* ===========================
+           OUTILS QUADIENT (bulle d'icônes)
+        =========================== */
+        .tools-content {
+            display: none;
+            position: fixed;
+            flex-direction: column;
+            gap: 0.85rem;
+            padding: 0.95rem 1.1rem 1.1rem;
+            background:
+                radial-gradient(120% 90% at 50% -20%, rgba(125,249,255,0.14), transparent 60%),
+                linear-gradient(160deg, rgba(14,26,56,0.98), rgba(6,12,30,0.98));
+            border: 1px solid rgba(125,249,255,0.28);
+            border-radius: 18px;
+            box-shadow:
+                0 28px 60px rgba(0,0,0,0.55),
+                0 0 0 1px rgba(255,255,255,0.03) inset,
+                0 0 40px rgba(125,249,255,0.12);
+            z-index: 2147483647;
+            opacity: 0;
+            transform: translateY(-8px) scale(0.96);
+            transform-origin: var(--arrow-x, 50%) 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+        }
+
+        .tools-content.show {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Petite flèche pointant vers le bouton */
+        .tools-content::before {
+            content: '';
+            position: absolute;
+            top: -7px;
+            left: var(--arrow-x, 50%);
+            width: 12px;
+            height: 12px;
+            margin-left: -6px;
+            background: rgba(18,32,66,0.98);
+            border-top: 1px solid rgba(125,249,255,0.28);
+            border-left: 1px solid rgba(125,249,255,0.28);
+            transform: rotate(45deg);
+        }
+
+        .tools-title {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(125,249,255,0.75);
+        }
+
+        .tools-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(125,249,255,0.35), transparent);
+        }
+
+        .tools-row {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 0.7rem;
+        }
+
+        .tool-item {
+            --accent: #7df9ff;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.65rem;
+            width: min(100px, calc((100vw - 96px) / 4));
+            padding: 1rem 0.4rem 0.8rem;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(125,249,255,0.1);
+            color: rgba(210,226,255,0.92);
+            text-decoration: none;
+            font-size: 0.78rem;
+            font-weight: 500;
+            line-height: 1.2;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        /* Apparition en cascade (une seule fois à l'ouverture) */
+        .tools-content.show .tool-item {
+            animation: toolIn 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+        }
+        .tools-content.show .tool-item:nth-child(1) { animation-delay: 0.04s; }
+        .tools-content.show .tool-item:nth-child(2) { animation-delay: 0.09s; }
+        .tools-content.show .tool-item:nth-child(3) { animation-delay: 0.14s; }
+        .tools-content.show .tool-item:nth-child(4) { animation-delay: 0.19s; }
+
+        @keyframes toolIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tool-item:hover,
+        .tool-item:focus-visible {
+            background: color-mix(in srgb, var(--accent) 14%, transparent);
+            border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+            color: #fff;
+            box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 28%, transparent);
+            outline: none;
+        }
+
+        .tool-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            background: linear-gradient(145deg, #ffffff, #dfe9ff);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.5) inset;
+            overflow: hidden;
+            transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+        }
+
+        .tool-item:hover .tool-icon,
+        .tool-item:focus-visible .tool-icon {
+            transform: translateY(-3px) scale(1.08);
+        }
+
+        .tool-icon img {
+            position: relative;
+            z-index: 1;
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+        }
+
+        .tool-icon img.tool-logo-wide {
+            width: 44px;
+        }
+
+        /* Initiale affichée sous l'icône ; visible seule si l'icône ne se charge pas */
+        .tool-fallback {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #1e3a8a;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tools-content, .tool-item, .tool-icon { transition: none; }
+            .tools-content.show .tool-item { animation: none; opacity: 1; transform: none; }
+        }
+
+        /* ===========================
            ASTREINTE BANNER
         =========================== */
         .astreinte-banner {
@@ -1240,6 +1405,29 @@
     <a href="#main-content" class="skip-link">Aller au contenu principal</a>
 
     <!-- Theme Toggle -->
+    <!-- Bulle Outils Quadient -->
+    <div class="tools-content" role="menu" aria-label="Outils Quadient">
+        <div class="tools-title">Outils Quadient</div>
+        <div class="tools-row">
+                <a href="https://wd3.myworkday.com/quadient/d/home.htmld" target="_blank" rel="noopener" class="tool-item" style="--accent:#2f8bff">
+                <span class="tool-icon"><span class="tool-fallback">W</span><img src="https://assets.stickpng.com/images/62c6c950eee9410fe137d93e.png" alt="" width="40" height="32" class="tool-logo-wide" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()"></span>
+                <span class="tool-name">Workday</span>
+            </a>
+                <a href="https://online.emea.adp.com/signin/v1?APPID=FR_Offers&amp;productId=157a7c6f-7a3b-4da4-b7eb-7717c6188894&amp;returnURL=https://pointage.adp.com/igested/pointage&amp;callingAppId=FR_Offers&amp;TARGET=-SM-https://pointage.adp.com/igested/pointage" target="_blank" rel="noopener" class="tool-item" style="--accent:#e5392f">
+                <span class="tool-icon"><span class="tool-fallback">A</span><img src="https://www.google.com/s2/favicons?domain=adp.com&amp;sz=64" alt="" width="32" height="32" loading="lazy" onerror="this.remove()"></span>
+                <span class="tool-name">ADP (Badge)</span>
+            </a>
+                <a href="https://servicedesk.quadient.com/support/home" target="_blank" rel="noopener" class="tool-item" style="--accent:#7df9ff">
+                <span class="tool-icon"><span class="tool-fallback">Q</span><img src="https://www.google.com/s2/favicons?domain=quadient.com&amp;sz=64" alt="" width="32" height="32" loading="lazy" onerror="this.remove()"></span>
+                <span class="tool-name">Service Desk</span>
+            </a>
+                <a href="https://app.surfy.pro/quadient/views/i/personWorkingLocation/my-planning" target="_blank" rel="noopener" class="tool-item" style="--accent:#8b7bff">
+                <span class="tool-icon"><span class="tool-fallback">S</span><img src="https://www.google.com/s2/favicons?domain=surfy.pro&amp;sz=64" alt="" width="32" height="32" loading="lazy" onerror="this.remove()"></span>
+                <span class="tool-name">Surfy</span>
+            </a>
+        </div>
+    </div>
+
     <div class="container">
         <!-- HEADER -->
         <header role="banner">
@@ -1398,10 +1586,10 @@
                     </h2>
                     <ul class="links-list">
                         <li><a href="https://frouk91.github.io/Neotouch/" target="_blank"><span class="link-label">Template Escalade</span><span class="link-arrow">→</span></a></li>
-                        <li><a href="https://neopostgroup.sharepoint.com/teams/EUR_FRANeopostServices/Shared%20Documents/Forms/AllItems.aspx?web=1&FolderCTID=0x0120006DC46694A0FCFD4A9458CFC8279B7DC0&id=%2Fteams%2FEUR_FRANeopostServices%2FShared%20Documents%2F03%20-%20Centre%20de%20Services%20Excellence%2F03%20-%20EQUIPES%20CSE%2FD%C3%A9pt%2E%20CSS%20Digital%2FProcess%202024%2FNouvelle%20Codification%20Digitale%200624%2Epdf&viewid=0f83a175-7a5a-4608-87fe-6063c068e53d&parent=%2Fteams%2FEUR_FRANeopostServices%2FShared%20Documents%2F03%20-%20Centre%20de%20Services%20Excellence%2F03%20-%20EQUIPES%20CSE%2FD%C3%A9pt%2E%20CSS%20Digital%2FProcess%202024" target="_blank"><span class="link-label">Codification des requêtes</span><span class="link-arrow">→</span></a></li>
+                        <li><a href="https://frouk91.github.io/Codif/" target="_blank" rel="noopener"><span class="link-label">Codification des requêtes</span><span class="link-arrow">→</span></a></li>
+                        <li><a href="https://frouk91.github.io/Process-Css-Digital/" target="_blank" rel="noopener"><span class="link-label">Process Css Digital</span><span class="link-arrow">→</span></a></li>
+                        <li><a href="#" class="tools-btn" role="button" aria-haspopup="true" aria-expanded="false"><span class="link-label">Outils Quadient</span><span class="link-arrow">▾</span></a></li>
                         <li><a href="https://neopostgroup.sharepoint.com/teams/EUR_FRANeopostServices/Shared%20Documents/Forms/AllItems.aspx?web=1&FolderCTID=0x0120006DC46694A0FCFD4A9458CFC8279B7DC0&id=%2Fteams%2FEUR_FRANeopostServices%2FShared%20Documents%2F03%20-%20Centre%20de%20Services%20Excellence%2F03%20-%20EQUIPES%20CSE%2FD%C3%A9pt%2E%20CSS%20Digital%2FProcess%202024%2FScript%20d%27appels%20%200624%2Epdf&viewid=0f83a175-7a5a-4608-87fe-6063c068e53d&parent=%2Fteams%2FEUR_FRANeopostServices%2FShared%20Documents%2F03%20-%20Centre%20de%20Services%20Excellence%2F03%20-%20EQUIPES%20CSE%2FD%C3%A9pt%2E%20CSS%20Digital%2FProcess%202024" target="_blank"><span class="link-label">Script d'appels</span><span class="link-arrow">→</span></a></li>
-                        <li><a href="https://neopostgroup.sharepoint.com/teams/EUR_FRANeopostServices/Shared%20Documents/Forms/AllItems.aspx?web=1&FolderCTID=0x0120006DC46694A0FCFD4A9458CFC8279B7DC0&id=%2Fteams%2FEUR_FRANeopostServices%2FShared%20Documents%2F03%20-%20Centre%20de%20Services%20Excellence%2F03%20-%20EQUIPES%20CSE%2FD%C3%A9pt%2E%20CSS%20Digital%2FAccompagnements%2FTache%20pour%20Software%2Epdf&viewid=0f83a175-7a5a-4608-87fe-6063c068e53d&parent=%2Fteams%2FEUR_FRANeopostServices%2FShared%20Documents%2F03%20-%20Centre%20de%20Services%20Excellence%2F03%20-%20EQUIPES%20CSE%2FD%C3%A9pt%2E%20CSS%20Digital%2FAccompagnements" target="_blank"><span class="link-label">Tache pour Software</span><span class="link-arrow">→</span></a></li>
-                        <li><a href="https://neopostgroup.sharepoint.com/:b:/r/teams/EUR_FRANeopostServices/Shared%20Documents/03%20-%20Centre%20de%20Services%20Excellence/03%20-%20EQUIPES%20CSE/D%C3%A9pt.%20CSS%20Digital/Accompagnements/Book%20Tarifs%20Neotouch%20F%C3%A9vrier%202025_V2.pdf?csf=1&web=1&e=vlY1jx" target="_blank"><span class="link-label">Book Tarif</span><span class="link-arrow">→</span></a></li>
                         <li><a href="https://www.trustesker.com" target="_blank"><span class="link-label">État des tours Esker</span><span class="link-arrow">→</span></a></li>
                         <li><a href="https://docs.google.com/forms/d/e/1FAIpQLScbeBxhMpoR9FET7n_NvgK4Hr1AJZsc3P8x4Se6gjk85U57lA/viewform" target="_blank"><span class="link-label">Dépassement horaire</span><span class="link-arrow">→</span></a></li>
                     </ul>
@@ -1420,7 +1608,7 @@
                         <li><span class="agent-email">Quadient agentexpert01</span><span class="agent-name">Omer</span></li>
                         <li><span class="agent-email">Quadient agentexpert02</span><span class="agent-name">Philippe</span></li>
                         <li><span class="agent-email">Quadient agentexpert03</span><span class="agent-name">Adel</span></li>
-                        <li><span class="agent-email">Quadient agentexpert05</span><span class="agent-name">Gaël</span></li>
+                        <li><span class="agent-email">Quadient agentexpert05</span><span class="agent-name">Hamza</span></li>
                         <li><span class="agent-email">Quadient agentexpert06</span><span class="agent-name">Toufik</span></li>
                         <li><span class="agent-email">Quadient agentexpert07</span><span class="agent-name">Kevin</span></li>
                         <li><span class="agent-email">Quadient agentexpert08</span><span class="agent-name">Camil</span></li>
@@ -1554,12 +1742,15 @@
         const viContent = document.querySelector('.vi-content');
         const kybBtn = document.querySelector('.kyb-btn');
         const kybContent = document.querySelector('.kyb-content');
+        const toolsBtn = document.querySelector('.tools-btn');
+        const toolsContent = document.querySelector('.tools-content');
         let activeDD = null;
 
         // Détacher les dropdowns du header et les attacher au body
         document.body.appendChild(ticketContent);
         document.body.appendChild(viContent);
         document.body.appendChild(kybContent);
+        document.body.appendChild(toolsContent);
 
         function positionDropdown(btn, dropdown) {
             const rect = btn.getBoundingClientRect();
@@ -1571,6 +1762,8 @@
             ticketContent.classList.remove('show');
             viContent.classList.remove('show');
             kybContent.classList.remove('show');
+            toolsContent.classList.remove('show');
+            toolsBtn.setAttribute('aria-expanded', 'false');
             activeDD = null;
         }
 
@@ -1610,10 +1803,34 @@
             }
         });
 
+        toolsBtn.addEventListener('click', e => {
+            e.preventDefault(); e.stopPropagation();
+            if (activeDD === toolsContent) {
+                closeAll();
+                return;
+            }
+            closeAll();
+            toolsContent.classList.add('show');
+            // Positionnée sous le bouton, sans dépasser de la fenêtre ; la flèche pointe sur le bouton
+            const rect = toolsBtn.getBoundingClientRect();
+            const w = toolsContent.offsetWidth;
+            const left = Math.max(8, Math.min(rect.left + rect.width / 2 - w / 2, window.innerWidth - w - 8));
+            toolsContent.style.top = (rect.bottom + 12) + 'px';
+            toolsContent.style.left = left + 'px';
+            const arrowX = Math.max(24, Math.min(rect.left + rect.width / 2 - left, w - 24));
+            toolsContent.style.setProperty('--arrow-x', arrowX + 'px');
+            toolsBtn.setAttribute('aria-expanded', 'true');
+            activeDD = toolsContent;
+        });
+
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+        window.addEventListener('resize', closeAll);
+
         document.addEventListener('click', closeAll);
         ticketContent.addEventListener('click', e => e.stopPropagation());
         viContent.addEventListener('click', e => e.stopPropagation());
         kybContent.addEventListener('click', e => e.stopPropagation());
+        toolsContent.addEventListener('click', e => e.stopPropagation());
 
         // === THEME ===
         const themeToggle = document.querySelector('.theme-toggle');
